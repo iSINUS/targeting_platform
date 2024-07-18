@@ -1,0 +1,41 @@
+default_language_version:
+  python: python3.11
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.4.0
+    hooks:
+      - id: check-ast
+      - id: check-json
+        exclude: .vscode
+      - id: check-shebang-scripts-are-executable
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.3.5
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.8.0
+    hooks:
+      - id: mypy
+        language: python
+        additional_dependencies:
+          [
+            types-requests,
+            types-urllib3,
+            types-redis,
+            types-pytz,
+            types-python-dateutil,
+          ]
+  - repo: local
+    hooks:
+      - id: pytest
+        name: unittest
+        entry: pytest -p no:warnings tests/unit
+        language: system
+        pass_filenames: false
+        always_run: true
