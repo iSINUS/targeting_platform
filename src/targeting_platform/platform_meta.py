@@ -195,7 +195,7 @@ class PlatformMeta(Platform):
                             first_level_id=first_level_id,
                         )
                     response_adset: List[Any] = sorted(
-                        [result for result in adsets if not second_level_ids or result["campaign_id"] in second_level_ids],
+                        [result for result in adsets if not second_level_ids or result[AdSet.Field.campaign_id] in second_level_ids],
                         key=lambda item: item["name"],
                     )
 
@@ -218,12 +218,12 @@ class PlatformMeta(Platform):
                         "placements": {
                             item["id"]: {
                                 "id": item["id"],
-                                "name": item["name"],
-                                "status": item["status"].title(),
-                                "budget": f"{currency} {(int(item.get('lifetime_budget', 0)) / 100):.2f}",
+                                "name": item[AdSet.Field.name],
+                                "status": item[AdSet.Field.status].title(),
+                                "budget": f"{currency} {(int(item.get(AdSet.Field.lifetime_budget, 0)) / 100):.2f}",
                                 "channel": "Social",
-                                "start_date": __to_utc_date(item.get("start_time", "")),
-                                "end_date": __to_utc_date(item.get("stop_time", "")),
+                                "start_date": __to_utc_date(item.get(AdSet.Field.start_time, "")),
+                                "end_date": __to_utc_date(item.get(AdSet.Field.end_time, "")),
                             }
                             for item in response_adset
                         }
@@ -233,18 +233,18 @@ class PlatformMeta(Platform):
                     campaigns_dict: Dict[str, Any] = {}
                     if not no_placements:
                         for item in response_adset:
-                            if item["campaign_id"] not in campaigns_dict:
-                                campaigns_dict[item["campaign_id"]] = []
-                            campaigns_dict[item["campaign_id"]].append(
+                            if item[AdSet.Field.campaign_id] not in campaigns_dict:
+                                campaigns_dict[item[AdSet.Field.campaign_id]] = []
+                            campaigns_dict[item[AdSet.Field.campaign_id]].append(
                                 {
                                     "id": item["id"],
-                                    "name": item["name"],
-                                    "status": item["status"].title(),
-                                    "budget": f"{currency} {(int(item.get('lifetime_budget', 0)) / 100):.2f}",
+                                    "name": item[AdSet.Field.name],
+                                    "status": item[AdSet.Field.status].title(),
+                                    "budget": f"{currency} {(int(item.get(AdSet.Field.lifetime_budget, 0)) / 100):.2f}",
                                     "channel": "Social",
-                                    "start_date": __to_utc_date(item.get("start_time", "")),
-                                    "end_date": __to_utc_date(item.get("stop_time", "")),
-                                    "is_duplicate": len(item.get("source_adset", [])) > 0,
+                                    "start_date": __to_utc_date(item.get(AdSet.Field.start_time, "")),
+                                    "end_date": __to_utc_date(item.get(AdSet.Field.end_time, "")),
+                                    "is_duplicate": len(item.get(AdSet.Field.source_adset, [])) > 0,
                                     "is_youtube": False,
                                 }
                             )
@@ -265,10 +265,10 @@ class PlatformMeta(Platform):
                         "second_level_items": [
                             {
                                 "id": campaign["id"],
-                                "name": campaign["name"],
-                                "status": campaign["status"].title(),
-                                "start_date": __to_utc_date(campaign.get("start_time", "")),
-                                "end_date": __to_utc_date(campaign.get("stop_time", "")),
+                                "name": campaign[Campaign.Field.name],
+                                "status": campaign[Campaign.Field.status].title(),
+                                "start_date": __to_utc_date(campaign.get(Campaign.Field.start_time, "")),
+                                "end_date": __to_utc_date(campaign.get(Campaign.Field.stop_time, "")),
                                 "third_level_items": [
                                     {
                                         "id": "",
