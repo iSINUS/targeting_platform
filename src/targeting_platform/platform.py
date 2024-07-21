@@ -1,6 +1,6 @@
 """platform Class."""
 
-import logging
+from targeting_platform.utils_common import logger
 from typing import Any, Dict, List, Tuple
 from requests import Session
 from requests.adapters import HTTPAdapter
@@ -333,7 +333,7 @@ class Platform:
             else:
                 locations_to_set.append(local_locations[i])
                 periods_to_set.append(local_periods[i])
-        logging.info(
+        logger.info(
             f"FUNCITON '_prepare_targeting_options': For {first_level_id} ({placement_ids}), "
             f"locations count {len(locations)}, periods count {len(periods)}. "
             f"Set same targeting in all placements {is_create_duplicates} and "
@@ -417,7 +417,7 @@ class Platform:
         targeting_options = self.get_targeting_options(first_level_id=first_level_id, placement_ids=placement_ids, format=format)
         for i, targeting_option in enumerate(targeting_options):
             result.append((set(locations[i]) == set(targeting_option[0]), set(periods[i]) == set(targeting_option[1])))
-        logging.info(
+        logger.info(
             f"FUNCITON 'validate_targeting_options': For {first_level_id} ({placement_ids}), "
             f"locations count {len(locations)}, periods count {len(periods)}. "
             f"RESULT {result}."

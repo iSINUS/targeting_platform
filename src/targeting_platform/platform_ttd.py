@@ -1,6 +1,6 @@
 """The Trade Desk (TTD) API Integration."""
 
-import logging
+from targeting_platform.utils_common import logger
 from time import sleep
 from typing import Any, Dict, List, Set, Tuple, cast
 from requests import HTTPError
@@ -263,7 +263,7 @@ class PlatformTTD(Platform):
 
         """
         advertizer = self._get_advertizer(advertizer_id=first_level_id, is_force_update=True)
-        logging.info(f"FUNCTION 'validate_credentials': Advertizer {advertizer}.")
+        logger.info(f"FUNCTION 'validate_credentials': Advertizer {advertizer}.")
         return bool(advertizer)
 
     @override
@@ -359,7 +359,7 @@ class PlatformTTD(Platform):
                     if (not second_level_ids or campaign["CampaignId"] in second_level_ids) and campaign["Availability"] != "Archived"
                 ]
             }
-        logging.info(f"FUNCTION 'get_catalog': Catalog size {len(response)} for {first_level_id} ({second_level_ids}).")
+        logger.info(f"FUNCTION 'get_catalog': Catalog size {len(response)} for {first_level_id} ({second_level_ids}).")
         return response
 
     @override
@@ -382,7 +382,7 @@ class PlatformTTD(Platform):
         """
         adgroups = self._get_advertiser_adgroups(advertizer_id=first_level_id, is_force_update=is_force_update)
         response = {"placements": [item for item in adgroups.values() if not second_level_id or item["CampaignId"] == second_level_id]}
-        logging.info(f"FUNCTION 'get_all_placements': Catalog size {len(response.get('placements',[]))} for {first_level_id}.{second_level_id}.{third_level_id}.")
+        logger.info(f"FUNCTION 'get_all_placements': Catalog size {len(response.get('placements',[]))} for {first_level_id}.{second_level_id}.{third_level_id}.")
         return response
 
     @override
@@ -419,7 +419,7 @@ class PlatformTTD(Platform):
                     placement_id=placement_id,
                 )
         final_response = cached_values if cached_values else {}
-        logging.info(f"FUNCTION 'get_placement': Placement size {len(final_response)} for {first_level_id}.{placement_id}.")
+        logger.info(f"FUNCTION 'get_placement': Placement size {len(final_response)} for {first_level_id}.{placement_id}.")
         return final_response
 
     @override
@@ -466,7 +466,7 @@ class PlatformTTD(Platform):
                                 if placement_id not in local_placement_ids:
                                     local_placement_ids.append(placement_id)
                     except HTTPError as error:
-                        logging.error(f"FUNCTION 'clear_placement': {error}")
+                        logger.error(f"FUNCTION 'clear_placement': {error}")
                 else:
                     if placement_id not in local_placement_ids:
                         local_placement_ids.append(placement_id)
@@ -520,7 +520,7 @@ class PlatformTTD(Platform):
                             if placement_id not in local_placement_ids:
                                 local_placement_ids.append(placement_id)
                     except HTTPError as error:
-                        logging.error(f"FUNCTION 'clear_placement': {error}")
+                        logger.error(f"FUNCTION 'clear_placement': {error}")
                 else:
                     if placement_id not in local_placement_ids:
                         local_placement_ids.append(placement_id)
@@ -528,7 +528,7 @@ class PlatformTTD(Platform):
             # Release locks
             for placement_id in placement_ids:
                 self._cache.release_lock(first_level_id=first_level_id, placement_id=placement_id)
-        logging.info(f"FUNCTION 'clear_placement': Cleared {first_level_id} ({placement_ids}).")
+        logger.info(f"FUNCTION 'clear_placement': Cleared {first_level_id} ({placement_ids}).")
         return local_placement_ids
 
     @override
@@ -567,7 +567,7 @@ class PlatformTTD(Platform):
             # Release locks
             for placement_id in placement_ids:
                 self._cache.release_lock(first_level_id=first_level_id, placement_id=placement_id)
-        logging.info(f"FUNCTION 'pause_placement': Paused {first_level_id} ({placement_ids}).")
+        logger.info(f"FUNCTION 'pause_placement': Paused {first_level_id} ({placement_ids}).")
         return result
 
     def prepare_targeting_options(
@@ -679,7 +679,7 @@ class PlatformTTD(Platform):
             # Release locks
             for placement_id in placement_ids:
                 self._cache.release_lock(first_level_id=first_level_id, placement_id=placement_id)
-        logging.info(f"FUNCTION 'prepare_targeting_options': Bidlists ({bidlist_ids}) and ThirdParty Data ({thirdpartydata_ids}) for {first_level_id} ({placement_ids}).")
+        logger.info(f"FUNCTION 'prepare_targeting_options': Bidlists ({bidlist_ids}) and ThirdParty Data ({thirdpartydata_ids}) for {first_level_id} ({placement_ids}).")
         return bidlist_ids, thirdpartydata_ids
 
     @override
@@ -824,7 +824,7 @@ class PlatformTTD(Platform):
             # Release locks
             for placement_id in placement_ids:
                 self._cache.release_lock(first_level_id=first_level_id, placement_id=placement_id)
-        logging.info(f"FUNCTION 'set_targeting_options': All placements ({local_placement_ids}) for {first_level_id} ({placement_ids}).")
+        logger.info(f"FUNCTION 'set_targeting_options': All placements ({local_placement_ids}) for {first_level_id} ({placement_ids}).")
         return local_placement_ids, [], None
 
     def get_targeting_options(
@@ -880,7 +880,7 @@ class PlatformTTD(Platform):
                                     ]
                                 )
                         except HTTPError as error:
-                            logging.error(f"FUNCTION 'get_targeting_options': {error}")
+                            logger.error(f"FUNCTION 'get_targeting_options': {error}")
 
                     # With currebt API we can get only ID of datagroups, not locations itself
                     # Disabled code for now
@@ -906,7 +906,7 @@ class PlatformTTD(Platform):
             self._cache.set_cache(
                 name="ttd_get_targeting_options", value=cached_values, ttl=self._CACHE_TTL, first_level_id=first_level_id, placement_ids=placement_ids, format=format
             )
-        logging.info(f"FUNCTION 'get_targeting_options': Result size {len(cached_values)} for {first_level_id} ({placement_ids}) in format {format}.")
+        logger.info(f"FUNCTION 'get_targeting_options': Result size {len(cached_values)} for {first_level_id} ({placement_ids}) in format {format}.")
         return cached_values
 
     def validate_targeting_options(
@@ -939,7 +939,7 @@ class PlatformTTD(Platform):
         for i, targeting_option in enumerate(targeting_options):
             # TTD does not have API to get all geofences (as location persisted), so always True for locations
             result.append((True, set(periods[i]) == set(targeting_option[1])))
-        logging.info(
+        logger.info(
             f"FUNCITON 'validate_targeting_options': For {first_level_id} ({placement_ids}), "
             f"locations count {len(locations)}, periods count {len(periods)}. "
             f"RESULT {result}."
@@ -960,7 +960,7 @@ class PlatformTTD(Platform):
             List[Any]: periods in platform format.
 
         """
-        logging.info(f"FUNCTION 'to_format_periods': Periods count {len(periods)}.")
+        logger.info(f"FUNCTION 'to_format_periods': Periods count {len(periods)}.")
         return [
             {
                 "HourOfWeek": hour + ALL_WEEK[day_of_week] * 24,
@@ -993,7 +993,7 @@ class PlatformTTD(Platform):
                 grouped_days[dow] = [period["HourOfWeek"] % 24]
 
         generic_periods = {k: get_time_periods(v) for k, v in grouped_days.items()}
-        logging.info(f"FUNCTION 'from_format_periods': Periods count {len(periods)}.")
+        logger.info(f"FUNCTION 'from_format_periods': Periods count {len(periods)}.")
         return [(k, v_) for k, v in generic_periods.items() for v_ in v]
 
     @override
@@ -1024,7 +1024,7 @@ class PlatformTTD(Platform):
                         }
                     )
                 except Exception:
-                    logging.error(f"FUNCTION 'to_format_locations': Error with transformation {cell} to format {format}.")
+                    logger.error(f"FUNCTION 'to_format_locations': Error with transformation {cell} to format {format}.")
         else:
             for cell in locations:
                 lat, lng, radius = tuple(cell)
@@ -1036,7 +1036,7 @@ class PlatformTTD(Platform):
                             "RadMet": min(int(str(radius)), PlatformTTD._MAX_LOCATION_RADIUS),
                         }
                     )
-        logging.info(f"FUNCTION 'to_format_locations': Locations count {len(locations)} to format {format}.")
+        logger.info(f"FUNCTION 'to_format_locations': Locations count {len(locations)} to format {format}.")
         return result
 
     @override
@@ -1055,5 +1055,5 @@ class PlatformTTD(Platform):
 
         """
         result: List[Any] = [(cell["LatDeg"], cell["LngDeg"], round(cell["RadMet"] / 1000, 3)) for cell in locations]
-        logging.info(f"FUNCTION 'from_format_locations': Locations count {len(locations)} from format {format}.")
+        logger.info(f"FUNCTION 'from_format_locations': Locations count {len(locations)} from format {format}.")
         return Platform.location_to_h3(result) if format == LocationFormats.h3 else result

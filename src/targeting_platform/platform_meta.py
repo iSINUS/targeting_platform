@@ -2,7 +2,7 @@
 
 import datetime
 import json
-import logging
+from targeting_platform.utils_common import logger
 from time import sleep
 from typing import Any, Dict, List, Tuple, cast
 import pytz
@@ -136,7 +136,7 @@ class PlatformMeta(Platform):
                 result = [self._get_ad_account(first_level_id)]
         else:
             result = [self._get_ad_account(first_level_id)]
-        logging.info(f"FUNCTION 'validate_credentials': Roles {result}.")
+        logger.info(f"FUNCTION 'validate_credentials': Roles {result}.")
         return bool(result) and bool(result[0])
 
     @override
@@ -286,7 +286,7 @@ class PlatformMeta(Platform):
                     sleep(50)
                 raise Exception(json.dumps(error.body() | {"rate_limit": self._get_ad_account(first_level_id).get("rate_limit", {})}))
 
-        logging.info(f"FUNCTION 'get_catalog': Catalog size {len(response)} for {first_level_id} ({second_level_ids}).")
+        logger.info(f"FUNCTION 'get_catalog': Catalog size {len(response)} for {first_level_id} ({second_level_ids}).")
         return response
 
     @override
@@ -339,10 +339,10 @@ class PlatformMeta(Platform):
                     third_level_id=third_level_id,
                 )
             except FacebookRequestError as error:
-                logging.error(f"FUNCTION 'get_all_placements': {error}")
+                logger.error(f"FUNCTION 'get_all_placements': {error}")
 
         response = cached_values if cached_values else {"placements": []}
-        logging.info(f"FUNCTION 'get_all_placements': Catalog size {len(response.get('placements',[]))} for {first_level_id}.{second_level_id}.{third_level_id}.")
+        logger.info(f"FUNCTION 'get_all_placements': Catalog size {len(response.get('placements',[]))} for {first_level_id}.{second_level_id}.{third_level_id}.")
         return response
 
     @override
@@ -387,10 +387,10 @@ class PlatformMeta(Platform):
                     placement_id=placement_id,
                 )
             except FacebookRequestError as error:
-                logging.error(f"FUNCTION 'get_placement': {error}")
+                logger.error(f"FUNCTION 'get_placement': {error}")
 
         response = cast(Dict[str, Any], cached_values) if cached_values else {}
-        logging.info(f"FUNCTION 'get_placement': Placement size {len(response)} for {first_level_id}.{placement_id}.")
+        logger.info(f"FUNCTION 'get_placement': Placement size {len(response)} for {first_level_id}.{placement_id}.")
         return response
 
     @override
@@ -443,7 +443,7 @@ class PlatformMeta(Platform):
                                         failure=_callback_failure,
                                     )
                             api_batch.execute()
-        logging.info(f"FUNCTION 'duplicate_placement': Created duplicates {result} for {first_level_id}.{placement_id} with suffixes ({suffixes}).")
+        logger.info(f"FUNCTION 'duplicate_placement': Created duplicates {result} for {first_level_id}.{placement_id} with suffixes ({suffixes}).")
         return result
 
     @override
@@ -476,7 +476,7 @@ class PlatformMeta(Platform):
             # Release locks
             for placement_id in placement_ids:
                 self._cache.release_lock(first_level_id=first_level_id, placement_id=placement_id)
-        logging.info(f"FUNCTION 'delete_placement': Deleted {first_level_id} ({placement_ids}).")
+        logger.info(f"FUNCTION 'delete_placement': Deleted {first_level_id} ({placement_ids}).")
         return placement_ids
 
     @override
@@ -509,7 +509,7 @@ class PlatformMeta(Platform):
             # Release locks
             for placement_id in placement_ids:
                 self._cache.release_lock(first_level_id=first_level_id, placement_id=placement_id)
-        logging.info(f"FUNCTION 'pause_placement': Paused {first_level_id} ({placement_ids}).")
+        logger.info(f"FUNCTION 'pause_placement': Paused {first_level_id} ({placement_ids}).")
         return placement_ids
 
     @override
@@ -534,7 +534,7 @@ class PlatformMeta(Platform):
             format=LocationFormats.lat_lng,
             is_set_in_each_placement=True,
         )
-        logging.info(f"FUNCTION 'clear_placement': Cleared {first_level_id} ({placement_ids}).")
+        logger.info(f"FUNCTION 'clear_placement': Cleared {first_level_id} ({placement_ids}).")
         return placement_ids
 
     @override
@@ -605,7 +605,7 @@ class PlatformMeta(Platform):
             for placement_id in placement_ids:
                 self._cache.release_lock(first_level_id=first_level_id, placement_id=placement_id)
         response_placement_ids = [placement_id for i, placement_id in enumerate(local_placement_ids) if response[i]]
-        logging.info(f"FUNCTION 'set_targeting_options': All placements ({response_placement_ids}) with duplicates ({duplicate_ids}) for {first_level_id} ({placement_ids}).")
+        logger.info(f"FUNCTION 'set_targeting_options': All placements ({response_placement_ids}) with duplicates ({duplicate_ids}) for {first_level_id} ({placement_ids}).")
         return response_placement_ids, duplicate_ids, None
 
     @override
@@ -659,7 +659,7 @@ class PlatformMeta(Platform):
             self._cache.set_cache(
                 name="meta_get_targeting_options", value=cached_values, ttl=self._CACHE_TTL, first_level_id=first_level_id, placement_ids=placement_ids, format=format
             )
-        logging.info(f"FUNCTION 'get_targeting_options': Result size {len(cached_values)} for {first_level_id} ({placement_ids}) in format {format}.")
+        logger.info(f"FUNCTION 'get_targeting_options': Result size {len(cached_values)} for {first_level_id} ({placement_ids}) in format {format}.")
         return cached_values
 
     @override
@@ -683,7 +683,7 @@ class PlatformMeta(Platform):
                     periods_grouped[period].append(ALL_WEEK[day_of_week])
                 else:
                     periods_grouped[period] = [ALL_WEEK[day_of_week]]
-        logging.info(f"FUNCTION 'to_format_periods': Periods count {len(periods)}.")
+        logger.info(f"FUNCTION 'to_format_periods': Periods count {len(periods)}.")
         return [
             {
                 "start_minute": min(max(period[0], 0), 23) * 60,
@@ -709,7 +709,7 @@ class PlatformMeta(Platform):
             List[Tuple[str, Tuple[int, int]]]: periods in generic format (day_of_week,(start_hour, end_hour)).
 
         """
-        logging.info(f"FUNCTION 'from_format_periods': Periods count {len(periods)}.")
+        logger.info(f"FUNCTION 'from_format_periods': Periods count {len(periods)}.")
         return [
             (
                 ALL_WEEK_BACK[d],
@@ -751,7 +751,7 @@ class PlatformMeta(Platform):
                         }
                     )
                 except Exception:
-                    logging.error(f"FUNCTION 'to_format_locations': Error with transformation {cell} to format {format}.")
+                    logger.error(f"FUNCTION 'to_format_locations': Error with transformation {cell} to format {format}.")
         else:
             for cell in locations:
                 lat, lng, radius = tuple(cell)
@@ -764,7 +764,7 @@ class PlatformMeta(Platform):
                             "distance_unit": "kilometer",
                         }
                     )
-        logging.info(f"FUNCTION 'to_format_locations': Locations count {len(locations)} to format {format}.")
+        logger.info(f"FUNCTION 'to_format_locations': Locations count {len(locations)} to format {format}.")
         return result
 
     @override
@@ -783,5 +783,5 @@ class PlatformMeta(Platform):
 
         """
         result: List[Any] = [(cell["latitude"], cell["longitude"], cell["radius"] * (1.60934 if cell["distance_unit"] == "mile" else 1.0)) for cell in locations]
-        logging.info(f"FUNCTION 'from_format_locations': Locations count {len(locations)} from format {format}.")
+        logger.info(f"FUNCTION 'from_format_locations': Locations count {len(locations)} from format {format}.")
         return Platform.location_to_h3(result) if format == LocationFormats.h3 else result

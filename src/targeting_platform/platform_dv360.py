@@ -1,6 +1,6 @@
 """Google DV360 API Integration.."""
 
-import logging
+from targeting_platform.utils_common import logger
 import dateutil.parser
 import datetime
 import io
@@ -92,7 +92,7 @@ class PlatformDV360(Platform):
         try:
             self._credentials = ServiceAccountCredentials.from_service_account_info(credentials)
         except Exception as error:
-            logging.error(f"FUNCTION '_set_credentials': {error}")
+            logger.error(f"FUNCTION '_set_credentials': {error}")
 
     @override
     def _is_credentials(self) -> bool:
@@ -146,7 +146,7 @@ class PlatformDV360(Platform):
                         advertizer_id=advertizer_id,
                     )
                 except HttpError as error:
-                    logging.error(f"FUNCTION '_get_advertizer': {error}")
+                    logger.error(f"FUNCTION '_get_advertizer': {error}")
 
         return advertiser if advertiser else {}
 
@@ -181,9 +181,9 @@ class PlatformDV360(Platform):
                 if result:
                     result = [self._get_advertizer(first_level_id)]
             except HttpError as error:
-                logging.error(f"FUNCTION 'validate_credentials': {error}")
+                logger.error(f"FUNCTION 'validate_credentials': {error}")
                 return False
-            logging.info(f"FUNCTION 'validate_credentials': Roles {result}.")
+            logger.info(f"FUNCTION 'validate_credentials': Roles {result}.")
             return bool(result)
         return False
 
@@ -252,7 +252,7 @@ class PlatformDV360(Platform):
                             nextPageToken = lineitems[-1].get("nextPageToken", "")
                         self._cache.set_cache(name="dv360_lineitems", value=lineitems, ttl=self._CACHE_TTL, first_level_id=first_level_id, filter=filters[0])
                     except HttpError as error:
-                        logging.error(f"FUNCTION 'get_catalog': {error}")
+                        logger.error(f"FUNCTION 'get_catalog': {error}")
 
             advertizer = self._get_advertizer(advertizer_id=first_level_id, is_force_update=is_force_update)
             currency = advertizer.get("generalConfig", {}).get("currencyCode", "")
@@ -344,7 +344,7 @@ class PlatformDV360(Platform):
                             second_level_ids=list(campaigns_dict.keys()),
                         )
                     except HttpError as error:
-                        logging.error(f"FUNCTION 'get_catalog': {error}")
+                        logger.error(f"FUNCTION 'get_catalog': {error}")
                 campaigns: List[Any] | None = (
                     None if is_force_update else self._cache.get_cache(name="dv360_campaigns", first_level_id=first_level_id, second_level_ids=second_level_ids)
                 )
@@ -368,7 +368,7 @@ class PlatformDV360(Platform):
                             second_level_ids=list(campaigns_dict.keys()),
                         )
                     except HttpError as error:
-                        logging.error(f"FUNCTION 'get_catalog': {error}")
+                        logger.error(f"FUNCTION 'get_catalog': {error}")
                 response = {
                     "second_level_items": [
                         {
@@ -403,7 +403,7 @@ class PlatformDV360(Platform):
                         if no_placements or campaing["campaignId"] in campaigns_dict
                     ]
                 }
-        logging.info(f"FUNCTION 'get_catalog': Catalog size {len(response)} for {first_level_id} ({second_level_ids}).")
+        logger.info(f"FUNCTION 'get_catalog': Catalog size {len(response)} for {first_level_id} ({second_level_ids}).")
         return response
 
     @override
@@ -454,9 +454,9 @@ class PlatformDV360(Platform):
                     third_level_id=third_level_id,
                 )
             except HttpError as error:
-                logging.error(f"FUNCTION 'get_all_placements': {error}")
+                logger.error(f"FUNCTION 'get_all_placements': {error}")
         response = cached_values if cached_values else {"placements": []}
-        logging.info(f"FUNCTION 'get_all_placements': Catalog size {len(response.get('placements',[]))} for {first_level_id}.{second_level_id}.{third_level_id}.")
+        logger.info(f"FUNCTION 'get_all_placements': Catalog size {len(response.get('placements',[]))} for {first_level_id}.{second_level_id}.{third_level_id}.")
         return response
 
     @override
@@ -496,9 +496,9 @@ class PlatformDV360(Platform):
                     placement_id=placement_id,
                 )
             except HttpError as error:
-                logging.error(f"FUNCTION 'get_placement': {error}")
+                logger.error(f"FUNCTION 'get_placement': {error}")
         response = cached_values if cached_values else {}
-        logging.info(f"FUNCTION 'get_placement': Placement size {len(response)} for {first_level_id}.{placement_id}.")
+        logger.info(f"FUNCTION 'get_placement': Placement size {len(response)} for {first_level_id}.{placement_id}.")
         return response
 
     @override
@@ -590,8 +590,8 @@ class PlatformDV360(Platform):
                         for i, duplicated_lineitem_id in enumerate(result)
                     ]
                 except HttpError as error:
-                    logging.error(f"FUNCTION 'duplicate_placement': {error}")
-        logging.info(f"FUNCTION 'duplicate_placement': Created duplicates {result} for {first_level_id}.{placement_id} with suffixes ({suffixes}).")
+                    logger.error(f"FUNCTION 'duplicate_placement': {error}")
+        logger.info(f"FUNCTION 'duplicate_placement': Created duplicates {result} for {first_level_id}.{placement_id} with suffixes ({suffixes}).")
         return result
 
     @override
@@ -637,7 +637,7 @@ class PlatformDV360(Platform):
             # Release locks
             for placement_id in placement_ids:
                 self._cache.release_lock(first_level_id=first_level_id, placement_id=placement_id)
-        logging.info(f"FUNCTION 'delete_placement': Deleted {first_level_id} ({placement_ids}).")
+        logger.info(f"FUNCTION 'delete_placement': Deleted {first_level_id} ({placement_ids}).")
         return result
 
     @override
@@ -678,7 +678,7 @@ class PlatformDV360(Platform):
             # Release locks
             for placement_id in placement_ids:
                 self._cache.release_lock(first_level_id=first_level_id, placement_id=placement_id)
-        logging.info(f"FUNCTION 'pause_placement': Paused {first_level_id} ({placement_ids}).")
+        logger.info(f"FUNCTION 'pause_placement': Paused {first_level_id} ({placement_ids}).")
         return result
 
     def _get_targeting_options(self, first_level_id: str, placement_ids: List[str]) -> Dict[str, List[Any]]:
@@ -719,8 +719,8 @@ class PlatformDV360(Platform):
                         local_response[lineitem_info["lineItemId"]].append(lineitem_info.get("assignedTargetingOption", {}))
                     nextPageToken = response.get("nextPageToken", "")
             except HttpError as error:
-                logging.error(f"FUNCTION '_get_targeting_options': {error}")
-        logging.info(f"FUNCTION '_get_targeting_options': Result size {len(local_response)} for {first_level_id} ({placement_ids}).")
+                logger.error(f"FUNCTION '_get_targeting_options': {error}")
+        logger.info(f"FUNCTION '_get_targeting_options': Result size {len(local_response)} for {first_level_id} ({placement_ids}).")
         return local_response
 
     def _get_placements_sdf(self, first_level_id: str, placement_ids: List[str]) -> pd.DataFrame:
@@ -773,12 +773,12 @@ class PlatformDV360(Platform):
                             if "SDF-LineItems-Skipped.csv" in filename:
                                 error_df = pd.read_csv(z.open("SDF-LineItems-Skipped.csv"), dtype=str)
                                 if not error_df.empty:
-                                    logging.error(f"FUNCTION '_get_placements_sdf': Error in SDF {len(error_df)} for {first_level_id} ({placement_ids}).")
+                                    logger.error(f"FUNCTION '_get_placements_sdf': Error in SDF {len(error_df)} for {first_level_id} ({placement_ids}).")
                                     return error_df
                         result = pd.read_csv(z.open("SDF-LineItems.csv"), dtype=str)
             except HttpError as error:
-                logging.error(f"FUNCTION '_get_placements_sdf': {error}")
-        logging.info(f"FUNCTION '_get_placements_sdf': SDF was prepared size {len(result)} for {first_level_id} ({placement_ids}).")
+                logger.error(f"FUNCTION '_get_placements_sdf': {error}")
+        logger.info(f"FUNCTION '_get_placements_sdf': SDF was prepared size {len(result)} for {first_level_id} ({placement_ids}).")
         return result
 
     @override
@@ -846,7 +846,7 @@ class PlatformDV360(Platform):
             # Release locks
             for placement_id in placement_ids:
                 self._cache.release_lock(first_level_id=first_level_id, placement_id=placement_id)
-            logging.info(f"FUNCTION 'clear_placement': Cleared {first_level_id} ({placement_ids}).")
+            logger.info(f"FUNCTION 'clear_placement': Cleared {first_level_id} ({placement_ids}).")
             return placement_ids
         else:
             return []
@@ -998,12 +998,12 @@ class PlatformDV360(Platform):
                         # Validation of response have no sense as complex hierarhy of responses (error if repeat to set the same value e.g.).
                         # If you want to validate set options - use get_targeting_options method.
                 except HttpError as error:
-                    logging.error(f"FUNCTION 'set_targeting_options': {error}")
+                    logger.error(f"FUNCTION 'set_targeting_options': {error}")
                     local_placement_ids = []
             # Release locks
             for placement_id in placement_ids:
                 self._cache.release_lock(first_level_id=first_level_id, placement_id=placement_id)
-        logging.info(f"FUNCTION 'set_targeting_options': All placements ({local_placement_ids}) with duplicates ({duplicate_ids}) for {first_level_id} ({placement_ids}).")
+        logger.info(f"FUNCTION 'set_targeting_options': All placements ({local_placement_ids}) with duplicates ({duplicate_ids}) for {first_level_id} ({placement_ids}).")
         return local_placement_ids, duplicate_ids, updated_df
 
     @override
@@ -1048,7 +1048,7 @@ class PlatformDV360(Platform):
                     PlatformDV360.from_format_periods(periods=[v for v in response if v["targetingType"] == "TARGETING_TYPE_DAY_AND_TIME"]),
                 )
             )
-        logging.info(f"FUNCTION 'get_targeting_options': Result size {len(result)} for {first_level_id} ({placement_ids}) in format {format}.")
+        logger.info(f"FUNCTION 'get_targeting_options': Result size {len(result)} for {first_level_id} ({placement_ids}) in format {format}.")
         return result
 
     @override
@@ -1065,7 +1065,7 @@ class PlatformDV360(Platform):
             List[Any]: periods in platform format.
 
         """
-        logging.info(f"FUNCTION 'to_format_periods': Periods count {len(periods)}.")
+        logger.info(f"FUNCTION 'to_format_periods': Periods count {len(periods)}.")
         return [
             {
                 "dayAndTimeDetails": {
@@ -1093,7 +1093,7 @@ class PlatformDV360(Platform):
             List[Tuple[str, Tuple[int, int]]]: periods in generic format (day_of_week,(start_hour, end_hour)).
 
         """
-        logging.info(f"FUNCTION 'from_format_periods': Periods count {len(periods)}.")
+        logger.info(f"FUNCTION 'from_format_periods': Periods count {len(periods)}.")
         return [
             (
                 period["dayAndTimeDetails"]["dayOfWeek"],
@@ -1137,7 +1137,7 @@ class PlatformDV360(Platform):
                         }
                     )
                 except Exception:
-                    logging.error(f"FUNCTION 'to_format_locations': Error with transformation {cell} to format {format}.")
+                    logger.error(f"FUNCTION 'to_format_locations': Error with transformation {cell} to format {format}.")
         else:
             for cell in locations:
                 lat, lng, radius = tuple(cell)
@@ -1153,7 +1153,7 @@ class PlatformDV360(Platform):
                             }
                         }
                     )
-        logging.info(f"FUNCTION 'to_format_locations': Locations count {len(locations)} to format {format}.")
+        logger.info(f"FUNCTION 'to_format_locations': Locations count {len(locations)} to format {format}.")
         return result
 
     @override
@@ -1179,7 +1179,7 @@ class PlatformDV360(Platform):
             )
             for cell in locations
         ]
-        logging.info(f"FUNCTION 'from_format_locations': Locations count {len(locations)} from format {format}.")
+        logger.info(f"FUNCTION 'from_format_locations': Locations count {len(locations)} from format {format}.")
         return Platform.location_to_h3(result) if format == LocationFormats.h3 else result
 
     @staticmethod

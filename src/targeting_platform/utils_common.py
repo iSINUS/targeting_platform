@@ -1,6 +1,10 @@
 """Utils module."""
 
 from typing import Generator, List, Any, Tuple
+import logging
+
+logger = logging.getLogger("targeting_platform")
+logging.basicConfig(encoding="utf-8", level=logging.INFO)
 
 
 def generate_batches(iterable: List[Any], batch_size_limit: int) -> Generator[Any, Any, Any]:

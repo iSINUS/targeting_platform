@@ -3,8 +3,7 @@
 import hashlib
 import json
 from typing import Any, Optional
-
-import logging
+from targeting_platform.utils_common import logger
 from redis import Redis, ConnectionPool
 from redis.backoff import ExponentialBackoff
 from redis.exceptions import BusyLoadingError, ConnectionError, TimeoutError
@@ -122,7 +121,7 @@ class RedisCache:
             value = None
 
         if value:
-            logging.info(f"CACHE: Use cached data for {key}")
+            logger.info(f"CACHE: Use cached data for {key}")
 
         return value
 
@@ -142,7 +141,7 @@ class RedisCache:
 
         self._redis_client.set(key, json.dumps({"cache": serialize(value)}))
         self._redis_client.expire(key, ttl)
-        logging.info(f"CACHE: Set cached data for {key}")
+        logger.info(f"CACHE: Set cached data for {key}")
 
     def delete_cache(self, name: str, *args: Optional[Any], **kwargs: Optional[Any]) -> None:
         """Delete cache value.
@@ -156,11 +155,11 @@ class RedisCache:
         """
         key = self._get_key_name(name=f"{self.CACHE_KEYS_PREFIX}{name}", args=args, kwargs=kwargs)
 
-        logging.info(f"CACHE: Search for {key}")
+        logger.info(f"CACHE: Search for {key}")
         keys = self._redis_client.keys(key)
         if keys:
             self._redis_client.delete(*keys)
-            logging.info(f"CACHE: Delete cached data for {key}")
+            logger.info(f"CACHE: Delete cached data for {key}")
 
     def lock(self, name: str, *args: Optional[Any], **kwargs: Optional[Any]) -> bool:
         """Acquire lock for operation on parameters.
@@ -181,7 +180,7 @@ class RedisCache:
         result = self._redis_client.setnx(key, name)
         if result:
             self._redis_client.expire(key, 3600)
-            logging.info(f"LOCK: Acquired lock for {key} by {name}")
+            logger.info(f"LOCK: Acquired lock for {key} by {name}")
 
         return result
 
@@ -197,4 +196,4 @@ class RedisCache:
         key = self._get_key_name(name=self.LOCK_KEYS_PREFIX, args=args, kwargs=kwargs)
 
         self._redis_client.delete(key)
-        logging.info(f"LOCK: Release lock for {key}")
+        logger.info(f"LOCK: Release lock for {key}")
