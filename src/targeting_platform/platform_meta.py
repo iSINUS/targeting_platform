@@ -90,7 +90,6 @@ class PlatformMeta(Platform):
                 },
                 timeout=None,
             )
-            response.raise_for_status()
 
             if response.status_code == 200:
                 result = response.json()
@@ -124,7 +123,6 @@ class PlatformMeta(Platform):
                 params={"access_token": self._credentials["access_token"], "fields": "assigned_ad_accounts"},
                 timeout=None,
             )
-            response.raise_for_status()
             roles = set(
                 [
                     role
