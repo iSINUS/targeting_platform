@@ -410,7 +410,7 @@ class Platform:
 
         Returns:
         -------
-            List[Tuple[bool, bool]]: list of validation statuses for placement ids - (is_cottect_locations,is_correct_periods).
+            List[Tuple[bool, bool]]: list of validation statuses for placement ids - (is_correct_locations,is_correct_periods).
 
         """
         result: List[Tuple[bool, bool]] = []
